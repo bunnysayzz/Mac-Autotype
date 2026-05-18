@@ -293,18 +293,19 @@ class ContentViewController: NSViewController {
             var totalChars = 0
             let totalToType = text.count
             
-            for line in lines {
+            for (index, line) in lines.enumerated() {
                 // Remove all tabs from the line, exactly like the Python code: line = line.replace('\t', '')
                 let processedLine = line.replacingOccurrences(of: "\t", with: "")
-                
+
                 // Skip empty lines
                 if processedLine.isEmpty {
-                    // Just press Enter for empty lines
-                    self.pressEnter()
-                    Thread.sleep(forTimeInterval: delay)
+                    if index < lines.count - 1 {
+                        self.pressEnter()
+                        Thread.sleep(forTimeInterval: delay)
+                    }
                     continue
                 }
-                
+
                 // Type each character in the line
                 for char in processedLine {
                     // Type the character
@@ -314,10 +315,10 @@ class ContentViewController: NSViewController {
                     } else {
                         self.typeCharacter(String(char))
                     }
-                    
+
                     // Wait between keystrokes (very small delay like in Python)
                     Thread.sleep(forTimeInterval: delay)
-                    
+
                     // Update progress
                     totalChars += 1
                     let progress = Double(totalChars) / Double(totalToType) * 100
@@ -325,11 +326,13 @@ class ContentViewController: NSViewController {
                         self.statusLabel.stringValue = String(format: "Typing... %.1f%%", progress)
                     }
                 }
-                
-                // Press Enter after each line, exactly like the Python code: pyautogui.press("enter")
-                self.pressEnter()
-                Thread.sleep(forTimeInterval: delay)
-                totalChars += 1
+
+                // Press Enter after each line, but not after the last one
+                if index < lines.count - 1 {
+                    self.pressEnter()
+                    Thread.sleep(forTimeInterval: delay)
+                    totalChars += 1
+                }
             }
             
             DispatchQueue.main.async {
